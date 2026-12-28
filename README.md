@@ -22,7 +22,13 @@ dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost;
 
 The example assumes SQL Server is running locally and Windows authentication is enabled. For SQL Server Express, LocalDB, or another instance, adjust `Server` and the authentication settings. User secrets are stored outside the repository and are intended for local development.
 
-**Current limitation:** the API logs all configuration values, including the connection string, on startup. Use a disposable local database account and avoid real credentials or other sensitive configuration until this is fixed. Do not share startup logs without checking them for sensitive values.
+For environments where user secrets are not available, supply the same configuration through an environment variable. For example, in PowerShell, set it for the current session before starting the API:
+
+```powershell
+$env:ConnectionStrings__DefaultConnection = "Server=localhost;Database=ECommerce;Trusted_Connection=True;TrustServerCertificate=True"
+```
+
+The double underscore represents `:` in the configuration key. Environment variables override user secrets when both are set. Store credentials outside source control and use the hosting environment's secret management for deployed applications.
 
 ## Run locally
 
