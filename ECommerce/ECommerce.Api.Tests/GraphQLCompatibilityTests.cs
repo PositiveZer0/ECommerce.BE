@@ -26,7 +26,7 @@ public class GraphQLCompatibilityTests
         {
             var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
             await db.Database.EnsureCreatedAsync(cancellationToken);
-            db.Products.Add(Product.Create("Shirt", "Cotton shirt", 25m));
+            db.Products.Add(Product.Create("Shirt", "Cotton shirt", 25m, audience: ProductAudience.Women));
             await db.SaveChangesAsync(cancellationToken);
         }
 
@@ -48,6 +48,19 @@ public class GraphQLCompatibilityTests
         Assert.Equal("Cotton shirt", product.GetProperty("description").GetString());
         Assert.Equal(25m, product.GetProperty("price").GetDecimal());
         Assert.False(products.GetProperty("pageInfo").GetProperty("hasNextPage").GetBoolean());
+
+        var audienceResult = await executor.ExecuteAsync("""
+            query {
+              products(where: { audience: { eq: WOMEN } }) {
+                nodes { audience }
+              }
+            }
+            """, cancellationToken);
+
+        using var audienceJson = JsonDocument.Parse(audienceResult.ToJson());
+        Assert.False(audienceJson.RootElement.TryGetProperty("errors", out _), audienceResult.ToJson());
+        var audienceNodes = audienceJson.RootElement.GetProperty("data").GetProperty("products").GetProperty("nodes");
+        Assert.Equal("WOMEN", Assert.Single(audienceNodes.EnumerateArray()).GetProperty("audience").GetString());
     }
 
     [Fact]

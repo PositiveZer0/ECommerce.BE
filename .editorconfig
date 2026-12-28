@@ -41,6 +41,14 @@ dotnet_naming_symbols.constant_fields.applicable_kinds   = field
 dotnet_naming_symbols.constant_fields.required_modifiers = const
 dotnet_naming_style.pascal_case_style.capitalization = pascal_case
 
+# private and internal static fields should be PascalCase
+dotnet_naming_rule.static_private_internal_fields_should_be_pascal_case.severity = error
+dotnet_naming_rule.static_private_internal_fields_should_be_pascal_case.symbols = static_private_internal_fields
+dotnet_naming_rule.static_private_internal_fields_should_be_pascal_case.style = pascal_case_style
+dotnet_naming_symbols.static_private_internal_fields.applicable_kinds = field
+dotnet_naming_symbols.static_private_internal_fields.applicable_accessibilities = private, internal
+dotnet_naming_symbols.static_private_internal_fields.required_modifiers = static
+
 # internal and private fields should be _camelCase
 dotnet_naming_rule.camel_case_for_private_internal_fields.severity = error
 dotnet_naming_rule.camel_case_for_private_internal_fields.symbols  = private_internal_fields

@@ -39,7 +39,21 @@ dotnet run --project .\ECommerce\ECommerce.Api\ECommerce.Api.csproj --launch-pro
 
 The HTTP profile listens on <http://localhost:5245>. Open <http://localhost:5245/graphql> to explore and execute GraphQL operations. The health-style endpoint is <http://localhost:5245/ping>. Press `Ctrl+C` to stop the API. The `https` launch profile also exposes `https://localhost:7266`; a trusted development certificate may be needed.
 
-The API applies EF Core migrations when it starts, so SQL Server must be running and reachable before startup. The database starts without sample products; add products using the GraphQL mutation before expecting product results. The mutation currently creates a new product each time, despite its upsert name.
+The API applies EF Core migrations when it starts, so SQL Server must be running and reachable before startup. The catalog migration preserves existing products with no category. It also requires existing product prices to be non-negative; correct any negative prices before applying it. The mutation currently creates a new product each time, despite its upsert name.
+
+## Sample catalog
+
+The database starts without sample products. To add a small Bulgarian catalog for local development, run this from the repository root:
+
+```powershell
+dotnet run --project .\ECommerce\ECommerce.Api\ECommerce.Api.csproj --launch-profile http -- --seed-catalog
+```
+
+The command applies migrations, adds missing sample categories, women’s and men’s products, clothing and shoe variants, and image references, and then exits. It is restricted to the Development environment. Re-running it does not duplicate records or overwrite custom product details, stock, or image URLs. For the original sample records, it fills a missing audience and replaces the known `example.com` placeholder image URLs with local image paths.
+
+The image paths, such as `/images/products/women-tshirt.jpg`, are served by the **frontend**, not the API. Run the UI and resolve them against its origin (normally `http://localhost:5173`). The photo files and their credits are in the UI repository. The frontend currently displays matching mock products; it does not yet load the seeded data from GraphQL.
+
+Prices are shared by all variants of a product, stored in EUR with two decimal places. Each size/color variant has its own stock quantity. Existing products can have no audience; new sample products are marked for women or men. The existing GraphQL product mutation does not yet create categories, variants, or images; dedicated catalog operations are future work.
 
 ## Checks
 
@@ -57,7 +71,7 @@ Run the backend tests with:
 dotnet test .\ECommerce\ECommerce.sln
 ```
 
-The GraphQL compatibility tests use an isolated in-memory SQLite database; they do not require or modify the SQL Server database. They cover the product query and mutation but do not replace testing against SQL Server.
+The GraphQL and catalog tests use an isolated in-memory SQLite database; they do not require or modify the SQL Server database. They cover existing product operations, catalog constraints, and repeatable seeding but do not replace testing migrations against SQL Server.
 
 ## Project layout
 
