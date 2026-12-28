@@ -1,1 +1,55 @@
-# ECommerce.BE
+# ECommerce backend
+
+ASP.NET Core GraphQL API for the clothing store graduation project. The solution uses .NET 9, Hot Chocolate, Entity Framework Core, SQL Server, and MediatR. It currently provides product querying and a product mutation; the frontend still uses mock data and is not connected to this API.
+
+## Prerequisites
+
+- [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0) (or a compatible installed SDK that can build `net9.0` projects).
+- An accessible SQL Server instance and a database account with permission to create the database and apply migrations. SQL Server Express or LocalDB can be used for local development if configured on your machine.
+- Git, if cloning the repository.
+
+Verify the SDK with `dotnet --list-sdks`. The commands below use PowerShell on Windows and start from the repository root.
+
+## Configure the database
+
+The API reads the `ConnectionStrings:DefaultConnection` configuration value. It is not supplied in the checked-in `appsettings.json`. Set it with .NET user secrets, substituting a connection string suitable for your own SQL Server instance:
+
+```powershell
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost;Database=ECommerce;Trusted_Connection=True;TrustServerCertificate=True" --project .\ECommerce\ECommerce.Api\ECommerce.Api.csproj
+```
+
+The example assumes SQL Server is running locally and Windows authentication is enabled. For SQL Server Express, LocalDB, or another instance, adjust `Server` and the authentication settings. User secrets are stored outside the repository and are intended for local development.
+
+**Current limitation:** the API logs all configuration values, including the connection string, on startup. Use a disposable local database account and avoid real credentials or other sensitive configuration until this is fixed. Do not share startup logs without checking them for sensitive values.
+
+## Run locally
+
+```powershell
+dotnet restore .\ECommerce\ECommerce.sln
+dotnet run --project .\ECommerce\ECommerce.Api\ECommerce.Api.csproj --launch-profile http
+```
+
+The HTTP profile listens on <http://localhost:5245>. Open <http://localhost:5245/graphql> to explore and execute GraphQL operations. The health-style endpoint is <http://localhost:5245/ping>. Press `Ctrl+C` to stop the API. The `https` launch profile also exposes `https://localhost:7266`; a trusted development certificate may be needed.
+
+The API applies EF Core migrations when it starts, so SQL Server must be running and reachable before startup. The database starts without sample products; add products using the GraphQL mutation before expecting product results. The mutation currently creates a new product each time, despite its upsert name.
+
+## Checks
+
+From the repository root, build the solution with:
+
+```powershell
+dotnet build .\ECommerce\ECommerce.sln
+```
+
+On Windows, stop a running API first if the build reports that its output files are locked.
+
+There is currently no backend test project. Automated backend tests are planned; until then, use the GraphQL endpoint to exercise product queries and mutations against a local database.
+
+## Project layout
+
+- `ECommerce/ECommerce.Api/` — API setup and GraphQL types.
+- `ECommerce/ECommerce.Application/` — application commands, queries, and repository contracts.
+- `ECommerce/ECommerce.Domain/` — domain models.
+- `ECommerce/ECommerce.Infrastructure/` — SQL Server context, repository, and migrations.
+
+The related frontend is in the separate [ECommerce.UI repository](https://github.com/PositiveZer0/ECommerce.UI).
