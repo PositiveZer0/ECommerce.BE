@@ -7,7 +7,7 @@ using MediatR;
 public class QueryType
 {
     [GraphQLDescription("Get products.")]
-    [UsePaging]
+    [UseOffsetPaging]
     [UseSorting]
     [UseFiltering]
     public async Task<IExecutable<Product>> GetProductsAsync(

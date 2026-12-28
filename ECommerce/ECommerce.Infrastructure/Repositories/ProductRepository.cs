@@ -15,7 +15,7 @@ public class ProductRepository : IProductRepository
         _context = context;
     }
 
-    public IExecutable<Product> GetProducts() => _context.Products.AsExecutable();
+    public IExecutable<Product> GetProducts() => _context.Products.OrderBy(product => product.Id).AsExecutable();
 
     public async Task<Product?> UpsertProductAsync(Product product, CancellationToken cancellationToken)
     {

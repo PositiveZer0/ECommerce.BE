@@ -41,6 +41,34 @@ The HTTP profile listens on <http://localhost:5245>. Open <http://localhost:5245
 
 The API applies EF Core migrations when it starts, so SQL Server must be running and reachable before startup. The catalog migration preserves existing products with no category. It also requires existing product prices to be non-negative; correct any negative prices before applying it. The mutation currently creates a new product each time, despite its upsert name.
 
+## Query products
+
+Products use offset pagination. `skip` is the number of matching products to skip and `take` is the maximum number to return. The default page size is 20 and the maximum is 100. Clients should use a non-negative `skip` and a positive `take`.
+
+Page sizes and `totalCount` are configured globally for paginated fields. Add `[UseOffsetPaging]` to each query that should use offset pagination; the global options do not paginate fields automatically. The maximum page size is enforced by Hot Chocolate, but invalid negative offsets and non-positive page sizes are not explicitly validated by the application.
+
+```graphql
+query {
+  products(skip: 0, take: 12, order: { id: ASC }) {
+    items {
+      id
+      name
+      price
+      audience
+    }
+    totalCount
+    pageInfo {
+      hasNextPage
+      hasPreviousPage
+    }
+  }
+}
+```
+
+`totalCount` reflects the filtered result before pagination. Products are ordered by ID by default; when providing a different sort, include a unique tie-breaker to keep the order predictable. Adding or removing products between requests can still shift offset pages.
+
+This replaces cursor pagination: existing clients must change `first`/`after` and `nodes`/`edges` to `skip`/`take` and `items`.
+
 ## Sample catalog
 
 The database starts without sample products. To add a small Bulgarian catalog for local development, run this from the repository root:

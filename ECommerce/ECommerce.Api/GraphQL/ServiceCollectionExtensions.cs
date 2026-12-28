@@ -11,6 +11,12 @@ public static class ServiceCollectionExtensions
             .AddGraphQLServer()
             .AddQueryType<QueryType>()
             .AddMutationType<MutationType>()
+            .ModifyPagingOptions(options =>
+            {
+                options.IncludeTotalCount = true;
+                options.DefaultPageSize = 20;
+                options.MaxPageSize = 100;
+            })
             .AddProjections()
             .AddFiltering()
             .AddSorting();
