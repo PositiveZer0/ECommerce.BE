@@ -1,12 +1,14 @@
 # ECommerce backend
 
-ASP.NET Core GraphQL API for the clothing store graduation project. The solution uses .NET 9, Hot Chocolate, Entity Framework Core, SQL Server, and MediatR. It currently provides product querying and a product mutation; the frontend still uses mock data and is not connected to this API.
+ASP.NET Core GraphQL API for the clothing store graduation project. The solution uses .NET 11, Hot Chocolate, Entity Framework Core, SQL Server, and MediatR. It currently provides product querying and a product mutation; the frontend still uses mock data and is not connected to this API.
 
 ## Prerequisites
 
-- [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0) (or a compatible installed SDK that can build `net9.0` projects).
+- [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0) (or a compatible installed SDK that can build and run `net11.0` projects).
 - An accessible SQL Server instance and a database account with permission to create the database and apply migrations. SQL Server Express or LocalDB can be used for local development if configured on your machine.
 - Git, if cloning the repository.
+
+MediatR 15 has licensing terms that differ from the previously used MediatR 12. Review [the publisher's licensing information](https://luckypennysoftware.com/faq) for your use case and configure a license key if applicable. Never commit a key to source control.
 
 Verify the SDK with `dotnet --list-sdks`. The commands below use PowerShell on Windows and start from the repository root.
 
@@ -43,11 +45,18 @@ dotnet build .\ECommerce\ECommerce.sln
 
 On Windows, stop a running API first if the build reports that its output files are locked.
 
-There is currently no backend test project. Automated backend tests are planned; until then, use the GraphQL endpoint to exercise product queries and mutations against a local database.
+Run the backend tests with:
+
+```powershell
+dotnet test .\ECommerce\ECommerce.sln
+```
+
+The GraphQL compatibility tests use an isolated in-memory SQLite database; they do not require or modify the SQL Server database. They cover the product query and mutation but do not replace testing against SQL Server.
 
 ## Project layout
 
 - `ECommerce/ECommerce.Api/` — API setup and GraphQL types.
+- `ECommerce/ECommerce.Api.Tests/` — GraphQL compatibility tests.
 - `ECommerce/ECommerce.Application/` — application commands, queries, and repository contracts.
 - `ECommerce/ECommerce.Domain/` — domain models.
 - `ECommerce/ECommerce.Infrastructure/` — SQL Server context, repository, and migrations.

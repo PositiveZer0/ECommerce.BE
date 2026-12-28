@@ -1,5 +1,4 @@
-﻿using ECommerce.Api.GraphQL.Mutations;
-using ECommerce.Api.GraphQL.Queries;
+﻿using ECommerce.Api.GraphQL;
 using ECommerce.Application.Extensions;
 using ECommerce.Application.Repositories;
 using ECommerce.Infrastructure;
@@ -22,12 +21,7 @@ services.AddScoped<IProductRepository, ProductRepository>();
 // Api
 builder.Services
     .AddOpenApi()
-    .AddGraphQLServer()
-    .AddQueryType<QueryType>()
-    .AddMutationType<MutationType>()
-    .AddProjections()
-    .AddFiltering()
-    .AddSorting();
+    .AddStoreGraphQL();
 
 var app = builder.Build();
 
